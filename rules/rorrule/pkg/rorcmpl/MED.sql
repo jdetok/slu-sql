@@ -1,0 +1,6 @@
+-- timed 11/24/2026 14:32:54: aidy 2627, 0 rows, 0.06 seconds
+SELECT DISTINCT(RORSTAT_PIDM)
+FROM RORSTAT 
+WHERE RORSTAT_BGRP_CODE LIKE 'MED%'  
+AND RORSTAT_AIDY_CODE            = :AIDY                     
+-- AND RORSTAT_PIDM    =:PIDM

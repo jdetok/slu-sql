@@ -1,0 +1,90 @@
+-- timed 11/24/2026 14:32:48: aidy 2627, 239 rows, 0.61 seconds
+SELECT DISTINCT RORSTAT_PIDM
+FROM RORSTAT 
+JOIN ROBINST ON ROBINST_AIDY_CODE = RORSTAT_AIDY_CODE
+WHERE RORSTAT_AIDY_CODE = :AIDY 
+-- AND RORSTAT_PIDM = :PIDM 
+AND EXISTS (
+    SELECT 1
+    FROM SATURN.SGBSTDN E
+    WHERE E.SGBSTDN_PIDM = RORSTAT_PIDM
+    AND E.SGBSTDN_LEVL_CODE = 'UG'
+    AND E.SGBSTDN_STST_CODE IN ('AS', 'IL', 'P1')
+    AND E.SGBSTDN_TERM_CODE_EFF = (
+        SELECT MAX(F.SGBSTDN_TERM_CODE_EFF)
+        FROM SGBSTDN F 
+	    WHERE SUBSTR(F.SGBSTDN_TERM_CODE_EFF,0,4) <= SUBSTR(ROBINST_AIDY_END_YEAR,0,4)
+        AND F.SGBSTDN_PIDM = E.SGBSTDN_PIDM
+    )
+)
+AND NOT EXISTS (
+    SELECT 1
+    FROM SARAPPD A
+    JOIN STVAPDC B ON B.STVAPDC_CODE = A.SARAPPD_APDC_CODE
+        AND B.STVAPDC_INST_ACC_IND = 'Y'
+        AND B.STVAPDC_SIGNF_IND = 'Y'
+    WHERE A.SARAPPD_PIDM = RORSTAT_PIDM
+    AND A.SARAPPD_TERM_CODE_ENTRY = (
+        SELECT MAX(Z.SARAPPD_TERM_CODE_ENTRY) 
+        FROM SARAPPD Z
+        WHERE Z.SARAPPD_PIDM = A.SARAPPD_PIDM
+	    AND SUBSTR(Z.SARAPPD_TERM_CODE_ENTRY,0,4) >= SUBSTR(ROBINST_AIDY_END_YEAR,0,4)
+    )
+    AND A.SARAPPD_APPL_NO = (
+        SELECT MAX(Z.SARAPPD_APPL_NO) 
+        FROM SARAPPD Z
+        WHERE Z.SARAPPD_PIDM = A.SARAPPD_PIDM
+	    AND Z.SARAPPD_TERM_CODE_ENTRY = A.SARAPPD_TERM_CODE_ENTRY
+    )
+    AND A.SARAPPD_SEQ_NO = (
+        SELECT MAX(Z.SARAPPD_SEQ_NO) 
+        FROM SARAPPD Z
+        WHERE Z.SARAPPD_PIDM = A.SARAPPD_PIDM
+	    AND Z.SARAPPD_TERM_CODE_ENTRY = A.SARAPPD_TERM_CODE_ENTRY
+	    AND Z.SARAPPD_APPL_NO = A.SARAPPD_APPL_NO
+    )
+)
+AND EXISTS (
+    SELECT 1
+    FROM ROBNYUD
+	WHERE ROBNYUD_PIDM = RORSTAT_PIDM
+    AND (
+        (
+            ROBNYUD_VALUE_1 IN ('FACHEX','EXCHNG','REM-ST','REM-CS','SSMFCS' )
+            AND (
+                (
+                    ROBNYUD_VALUE_3 > '20' || SUBSTR(:AIDY , 1, 2) || '20'
+                    AND ROBNYUD_VALUE_3 <> 'RIF'
+                ) OR ( ROBNYUD_VALUE_3 IS NULL )
+            )
+            AND ROBNYUD_VALUE_5 <> 'CANG'
+        ) OR (
+            ROBNYUD_VALUE_6 IN ('FACHEX','EXCHNG','REM-ST','REM-CS','SSMFCS' )
+	        AND (
+                (
+                    ROBNYUD_VALUE_8 > '20' || SUBSTR(:AIDY , 1, 2) || '20'
+                    AND ROBNYUD_VALUE_8 <> 'RIF'
+                ) OR ( ROBNYUD_VALUE_8 IS NULL )
+            ) 
+            AND ROBNYUD_VALUE_10 <> 'CANG'
+        ) OR (
+            ROBNYUD_VALUE_11 IN ('FACHEX','EXCHNG','REM-ST','REM-CS','SSMFCS' )
+	        AND (
+                (
+                    ROBNYUD_VALUE_13 > '20' || SUBSTR(:AIDY , 1, 2) || '20'
+                    AND ROBNYUD_VALUE_13 <> 'RIF'
+                ) OR ( ROBNYUD_VALUE_13 IS NULL )
+            )
+            AND ROBNYUD_VALUE_15 <> 'CANG'
+        ) OR (
+            ROBNYUD_VALUE_16 IN ('FACHEX','EXCHNG','REM-ST','REM-CS','SSMFCS' )
+	        AND (
+                (
+                    ROBNYUD_VALUE_18 > '20' || SUBSTR(:AIDY , 1, 2) || '20'
+                    AND ROBNYUD_VALUE_18 <> 'RIF'
+                ) OR ( ROBNYUD_VALUE_18 IS NULL )
+            )
+            AND ROBNYUD_VALUE_20 <> 'CANG'
+        )
+    )
+)
