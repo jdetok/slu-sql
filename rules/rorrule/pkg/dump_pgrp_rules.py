@@ -105,7 +105,8 @@ def connect() -> oracledb.Connection:
 
 load_dotenv(HERE / ".env")
 dsn = f"{os.environ['ORA_HOST']}:{os.environ['ORA_PORT']}/{os.environ['ORA_NAME']}"
-query = (HERE / "pgrp_rules.sql").read_text().strip().rstrip(";")
+query = (HERE / "roralgo.sql").read_text().strip().rstrip(";")
+# query = (HERE / "pgrp_rules.sql").read_text().strip().rstrip(";")
 
 OUT.mkdir(exist_ok=True)
 conn = connect()
@@ -117,12 +118,13 @@ try:
     seen = {}
     for row in rules:
         r = dict(zip(cols, row))
-        name = re.sub(r"[^\w-]", "_", r["rorgdat_grp_code"].strip())
+        name = re.sub(r"[^\w-]", "_", r["val"].strip())
         # a group with more than one compiled statement gets _2, _3, ...
         seen[name] = seen.get(name, 0) + 1
         if seen[name] > 1:
             name = f"{name}_{seen[name]}"
-        sql = r["rorcmpl_sql_statement"] or ""
+        sql = r["sql"] or ""
+        # sql = r["rorcmpl_sql_statement"] or ""
         if not args.keep_pidm:
             sql = comment_pidm(sql, f"{name}.sql")
         header = ""

@@ -1,6 +1,6 @@
 with mea_sums as (
     select 
-        tbraccd_term_code as term, 
+        a.tbraccd_term_code as term, 
         spriden_id as bid, 
         tbbdetc_desc detc_desc,
         case when exists (
@@ -11,7 +11,7 @@ with mea_sums as (
             and sfrstcr_bill_hr > 0
         ) then 'Y' else 'N' end as regd,
         sum(tbraccd_amount) as amt
-    from tbraccd
+    from tbraccd a
     join rorstat on rorstat_pidm = tbraccd_pidm 
         and rorstat_aidy_code = substr(tbraccd_term_code, 3, 2) - 1 || substr(tbraccd_term_code, 3, 2)
         and rorstat_tgrp_code not in ('WITHDR', 'NAT')
@@ -20,10 +20,19 @@ with mea_sums as (
         and tbbdetc_type_ind = 'C'
         and tbbdetc_dcat_code = 'MEA'
     where tbraccd_term_code = '202710'
-    and tbraccd_detail_code not in ('RLAF', 'HCBF', 'HCBS', 'HFVL')
-    group by spriden_id, tbraccd_pidm, tbraccd_term_code, tbbdetc_desc, rorstat_pgrp_code
+    and tbraccd_detail_code not in ('BOCF')
+    and (
+        select sum(z.tbraccd_amount) from tbraccd z
+        join tbbdetc y on y.tbbdetc_detail_code = z.tbraccd_detail_code
+            and tbbdetc_type_ind = 'C'
+            and tbbdetc_dcat_code = 'HOU'
+        where z.tbraccd_term_code = a.tbraccd_term_code
+        and z.tbraccd_pidm = a.tbraccd_pidm
+        and z.tbraccd_detail_code not in ('RLAF', 'RLCB')
+    ) > 0
+    group by spriden_id, tbraccd_pidm, tbraccd_term_code, tbraccd_detail_code, tbbdetc_desc, rorstat_pgrp_code
     having sum(tbraccd_amount) > 0
 )
--- select * from mea_sums
+select * from mea_sums
 -- select round(avg(amt), 2) as avg_mea from mea_sums
-select detc_desc, count(bid) as count, round(avg(amt), 2) as avg_mea from mea_sums group by detc_desc
+-- select detc_desc, count(bid) as count, round(avg(amt), 2) as avg_mea from mea_sums group by detc_desc

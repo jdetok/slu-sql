@@ -28,3 +28,18 @@ select rcresar_pell_elgbl from rcresar ;
 
 select * from sfrstcr where sfrstcr_term_code = '202718';
 select rokmisc.f_calc_stud_bill_hrs('202718', 1176506, 'N') from dual;
+
+SELECT 
+    column_name, 
+    data_type, 
+    data_length, 
+    data_precision, 
+    data_scale, 
+    nullable
+FROM 
+    all_tab_columns
+WHERE 
+    table_name = 'ROBINST'
+    -- AND owner = 'SCHEMA_NAME' -- Optional: uncomment to filter by a specific schema
+ORDER BY 
+    column_id;

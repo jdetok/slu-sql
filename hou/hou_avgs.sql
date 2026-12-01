@@ -20,15 +20,21 @@ with hou_sums as (
         and tbbdetc_type_ind = 'C'
         and tbbdetc_dcat_code = 'HOU'
     where tbraccd_term_code = '202710'
-    and tbraccd_detail_code not in ('RLAF', 'HCBF', 'HCBS', 'HFVL')
+    and tbraccd_detail_code not in ('RLAF', 'RLCB')
     group by spriden_id, tbraccd_pidm, tbraccd_term_code, tbbdetc_desc, rorstat_pgrp_code
     having sum(tbraccd_amount) > 0
 )
--- select * from hou_sums
-select round(avg(amt), 2) as avg_hou from hou_sums
+select * from hou_sums
+-- select round(avg(amt), 2) as avg_hou from hou_sums
 -- select detc_desc, count(bid) as count, round(avg(amt), 2) as avg_hou from hou_sums group by detc_desc
 
 ;
+select tbraccd_detail_code from tbraccd
+join tbbdetc on tbbdetc_detail_code = tbraccd_detail_code
+        and tbbdetc_type_ind = 'C'
+        and tbbdetc_dcat_code = 'HOU'
+where tbraccd_detail_code not in ('RLAF', 'HCBF', 'HCBS', 'HFVL', 'RLCB')
+group by tbraccd_detail_code;
 
 select tbbdetc_dcat_code from tbbdetc group by tbbdetc_dcat_code;
 
