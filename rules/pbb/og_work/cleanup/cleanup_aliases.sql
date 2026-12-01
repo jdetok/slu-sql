@@ -16,5 +16,6 @@ order by rbrabrc_abrc_code, rbrabrc_seq_no;
 -- have to use [[:blank]] over \r\n\t escape sequences as oracle follows posix regex standards
 SELECT rbrabrc_abrc_code, rbrabrc_seq_no 
 FROM rbrabrc 
-where regexp_like(rbrabrc_sql_statement, '^[[:blank:]]*'||CHR(10))
+where regexp_like(rbrabrc_sql_statement, '.GG.')
+and rbrabrc_abrc_code = 'ITUI_GR'
 ORDER BY rbrabrc_abrc_code, rbrabrc_seq_no; 
