@@ -69,6 +69,6 @@ where exists (
 AND RORSTAT_AIDY_CODE = :AIDY
 AND RORSTAT_PIDM = :PIDM
 ;
-select * from rorstat where rorstat_aprd_code = 'PA2' and rorstat_aidy_code = '2627';
+select * from rorstat where rorstat_aprd_code = 'MHAFS' and rorstat_aidy_code = '2627';
 
 select spriden_id from spriden where spriden_pidm = 1411900 and spriden_change_ind is null;

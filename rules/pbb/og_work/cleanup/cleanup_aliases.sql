@@ -19,3 +19,4 @@ FROM rbrabrc
 where regexp_like(rbrabrc_sql_statement, '.GG.')
 and rbrabrc_abrc_code = 'ITUI_GR'
 ORDER BY rbrabrc_abrc_code, rbrabrc_seq_no; 
+
