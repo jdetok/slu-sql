@@ -4,6 +4,7 @@ select
     roralgo_sql_statement as sql
 from roralgo
 -- select * from roralgo
-where roralgo_process = 'DAPRD'
+where roralgo_process = 'BP'
 and roralgo_aidy_code = '2627'
+and roralgo_algo_code = 'DEFAULT_AID_PERIOD'
 ;

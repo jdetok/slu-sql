@@ -83,3 +83,4 @@ and a.sgbstdn_term_code_eff = (
 )
 -- where a.sgbstdn_pidm = :pidm
 ;
+

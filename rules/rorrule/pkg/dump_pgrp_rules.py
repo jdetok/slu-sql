@@ -19,7 +19,7 @@ import oracledb
 oracledb.init_oracle_client(lib_dir="/Users/dekockjt/oracle/instantclient_23_26")
 
 HERE = Path(__file__).parent
-OUT = HERE / "rorcmpl"
+OUT = HERE / "roralgo"
 
 # return CLOBs as plain strings
 oracledb.defaults.fetch_lobs = False
