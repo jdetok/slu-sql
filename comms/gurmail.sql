@@ -1,0 +1,1 @@
+select * from gurmail where gurmail_letr_code = 'FA_CL_VERIF';

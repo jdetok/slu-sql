@@ -18,7 +18,7 @@ select * from rovay26;
 -- SELECT owner, object_name, object_type
 SELECT *
 FROM   all_objects
-WHERE  object_name = UPPER('rovay26')
+WHERE  object_name = UPPER('sorlfos')
 AND    object_type IN ('TABLE', 'VIEW')
 
 ;
