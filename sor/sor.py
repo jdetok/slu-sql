@@ -136,17 +136,28 @@ def build_robusdf_sql(results: pd.DataFrame) -> list[str]:
     for _, row in results.iterrows():
         comp_date = row['RecordedDate'].strftime('%m/%d/%Y %H:%M:%S')
         comp_todate = f"to_date('{comp_date}', 'MM/DD/YYYY HH24:MI:SS')"
+#         sql = f"""
+# update robusdf set 
+#     robusdf_value_321 = {comp_todate},
+#     robusdf_value_322 = '{row["Student Type"]}',
+#     robusdf_value_323 = {row["Enrollment - F/S/R_1"] if pd.notna(row["Enrollment - F/S/R_1"]) else "null"},
+#     robusdf_value_324 = {row["Enrollment - W_1"] if pd.notna(row["Enrollment - W_1"]) else "null"},
+#     robusdf_value_325 = {row["Enrollment - F/S/R_2"] if pd.notna(row["Enrollment - F/S/R_2"]) else "null"},
+#     robusdf_value_326 = {row["Enrollment - F/S/R_3"] if pd.notna(row["Enrollment - F/S/R_3"]) else "null"}
+# where robusdf_pidm = {row['pidm']} 
+# and robusdf_aidy_code = '{AIDY}' 
+# and (robusdf_value_321 is null or to_date(robusdf_value_321, 'DD-MON-RR') < {comp_todate});
+# """.strip()
         sql = f"""
 update robusdf set 
-    robusdf_value_321 = {comp_todate},
-    robusdf_value_322 = '{row["Student Type"]}',
-    robusdf_value_323 = {row["Enrollment - F/S/R_1"] if pd.notna(row["Enrollment - F/S/R_1"]) else "null"},
-    robusdf_value_324 = {row["Enrollment - W_1"] if pd.notna(row["Enrollment - W_1"]) else "null"},
-    robusdf_value_325 = {row["Enrollment - F/S/R_2"] if pd.notna(row["Enrollment - F/S/R_2"]) else "null"},
-    robusdf_value_326 = {row["Enrollment - F/S/R_3"] if pd.notna(row["Enrollment - F/S/R_3"]) else "null"}
+    robusdf_value_330 = {comp_todate},
+    robusdf_value_331 = '{row["Student Type"]}',
+    robusdf_value_332 = {row["Enrollment - W_1"] if pd.notna(row["Enrollment - W_1"]) else "null"},
+    robusdf_value_333 = {row["Enrollment - F/S/R_2"] if pd.notna(row["Enrollment - F/S/R_2"]) else "null"},
+    robusdf_value_334 = {row["Enrollment - F/S/R_3"] if pd.notna(row["Enrollment - F/S/R_3"]) else "null"}
 where robusdf_pidm = {row['pidm']} 
 and robusdf_aidy_code = '{AIDY}' 
-and (robusdf_value_321 is null or to_date(robusdf_value_321, 'DD-MON-RR') < {comp_todate});
+and (robusdf_value_330 is null or to_date(robusdf_value_330, 'DD-MON-RR') < {comp_todate});
 """.strip()
         sqls.append(sql)
     return sqls
