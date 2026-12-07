@@ -72,7 +72,7 @@ and exists (
     and a.saradap_degc_code_1 like 'B%'
     and a.saradap_term_code_entry = (
         select max(z.saradap_term_code_entry) from saradap z
-        where z.saradap_pidm = a.saradap_pidms
+        where z.saradap_pidm = a.saradap_pidm
         and substr(z.saradap_term_code_entry, 0 , 4) = robinst_aidy_end_year
     )
     and a.saradap_appl_no = (
