@@ -6,7 +6,8 @@ ORDER BY table_name;
 SELECT table_name, comments
 FROM all_tab_comments
 WHERE table_name LIKE '%' || upper(:likestr) || '%'
-and table_name not like '%SAVE%'
+and length(table_name) <= 10
+-- and table_name not like '%SAVE%'
 ORDER BY table_name;
 
 SELECT 
