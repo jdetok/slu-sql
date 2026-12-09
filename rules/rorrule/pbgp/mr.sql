@@ -121,8 +121,6 @@ and rorstat_aidy_code = '2627'
 and rbrapbc_run_name = 'ACTUAL'
 and rorstat_tgrp_code <> 'WITHDR';
 
-desc ;
-
 desc rbrabcp;
 desc rbrapbc;
 
