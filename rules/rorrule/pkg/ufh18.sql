@@ -1,12 +1,14 @@
-SELECT RORSTAT_PIDM
+with rule as (
+SELECT spriden_id, rorstat_appl_rcvd_date, robnyud_value_28
 FROM RORSTAT
+join spriden on spriden_pidm = rorstat_pidm and spriden_change_ind is null
 JOIN ROBINST ON ROBINST_AIDY_CODE = RORSTAT_AIDY_CODE 
     AND ROBINST_STATUS_IND = 'A'
 JOIN ROBNYUD ON ROBNYUD_PIDM = RORSTAT_PIDM
     AND ROBNYUD_VALUE_27 BETWEEN (ROBINST_AIDY_END_YEAR || '00') AND (ROBINST_AIDY_END_YEAR || '20')
     AND ROBNYUD_VALUE_23 IS NOT NULL
 WHERE RORSTAT_AIDY_CODE = :AIDY   
-AND RORSTAT_PIDM = :PIDM   
+-- AND RORSTAT_PIDM = :PIDM   
 
 AND EXISTS (
     SELECT 1
@@ -41,3 +43,8 @@ AND EXISTS (
         AND Z.SARAPPD_APPL_NO = B.SARAPPD_APPL_NO
     )
 )
+)
+select * from rule a
+
+;
+select * from rorstat;
