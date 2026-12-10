@@ -97,3 +97,4 @@ and exists (
 ;
 
 select count(*) from robusdf where robusdf_aidy_code = '2627' and robusdf_value_321 is not null;
+
