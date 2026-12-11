@@ -1,0 +1,98 @@
+select * from rfrbase where rfrbase_fund_code = 'UNIV-T';
+
+select * from tbbdetc where tbbdetc_detail_code = 'ZUSX';
+
+SELECT A.RORSTAT_PIDM
+FROM RORSTAT A
+WHERE A.RORSTAT_AIDY_CODE = :AIDY   
+-- AND A.RORSTAT_PIDM = :PIDM   
+AND (
+    EXISTS (
+        SELECT 1
+        FROM ROBNYUD
+        WHERE ROBNYUD_PIDM = A.RORSTAT_PIDM
+        AND RORSTAT_PGRP_CODE LIKE 'UF%'
+        AND (
+            ROBNYUD_VALUE_28 LIKE 'UNIV%'
+            OR ROBNYUD_VALUE_28 LIKE '2UNIV%'
+        )
+        AND SUBSTR(ROBNYUD_VALUE_27,0,4)  = '20' || SUBSTR(:AIDY ,3,2)
+    ) OR EXISTS (
+        SELECT 1
+        FROM RORSTAT B
+        JOIN RBRAPBG C ON C.RBRAPBG_PIDM = B.RORSTAT_PIDM
+            AND C.RBRAPBG_AIDY_CODE = B.RORSTAT_AIDY_CODE
+            AND C.RBRAPBG_RUN_NAME = 'ACTUAL'
+            AND C.RBRAPBG_PBGP_CODE = 'UG'
+        WHERE B.RORSTAT_PGRP_CODE  IN ('UG-CO','UG-CON') 
+        AND B.RORSTAT_PIDM= A.RORSTAT_PIDM
+        AND B.RORSTAT_AIDY_CODE = A.RORSTAT_AIDY_CODE
+    ) AND EXISTS (
+        SELECT 1
+        FROM RPRAWRD
+        WHERE RPRAWRD_FUND_CODE = 'UNIV-T'
+        AND RPRAWRD_PAID_AMT > 0 
+        AND RPRAWRD_AIDY_CODE = TO_NUMBER(:AIDY ) - 101
+        AND RPRAWRD_PIDM = A.RORSTAT_PIDM
+    )
+)
+AND NOT EXISTS (
+    SELECT 1 FROM (
+        SELECT RPRATRM_PIDM, COUNT(*) AS TERMS
+        FROM RPRATRM
+        WHERE RPRATRM_PIDM = RORSTAT_PIDM
+        AND RPRATRM_FUND_CODE = 'UNIV-T'
+        AND RPRATRM_PAID_AMT > 0
+        GROUP BY RPRATRM_PIDM
+    ) WHERE TERMS >= 4
+)
+;
+-- 2391, 3138
+
+SELECT A.RORSTAT_PIDM
+FROM RORSTAT A
+WHERE A.RORSTAT_AIDY_CODE = :AIDY   
+AND A.RORSTAT_PIDM = :PIDM 
+and (
+    (
+        A.RORSTAT_PGRP_CODE LIKE 'UF%'
+        and exists (
+            SELECT 1
+            FROM ROBNYUD
+            WHERE ROBNYUD_PIDM = A.RORSTAT_PIDM
+            AND (
+                ROBNYUD_VALUE_28 LIKE 'UNIV%'
+                OR ROBNYUD_VALUE_28 LIKE '2UNIV%'
+            )
+            AND SUBSTR(ROBNYUD_VALUE_27,0,4)  = '20' || SUBSTR(:AIDY ,3,2)
+        )
+    ) or (
+        A.RORSTAT_PGRP_CODE IN ('UG-CO','UG-CON')
+        and exists (
+            SELECT 1
+            FROM RPRAWRD
+            WHERE RPRAWRD_FUND_CODE = 'UNIV-T'
+            AND RPRAWRD_PAID_AMT > 0 
+            AND RPRAWRD_AIDY_CODE = TO_NUMBER(:AIDY ) - 101
+            AND RPRAWRD_PIDM = A.RORSTAT_PIDM
+        )
+    )
+)
+and exists (
+    SELECT 1 FROM RBRAPBG
+    WHERE RBRAPBG_PIDM = A.RORSTAT_PIDM
+    AND RBRAPBG_AIDY_CODE = A.RORSTAT_AIDY_CODE
+    AND RBRAPBG_RUN_NAME = 'ACTUAL'
+    AND RBRAPBG_PBGP_CODE = 'UG'
+)
+AND NOT EXISTS (
+    SELECT 1 FROM (
+        SELECT RPRATRM_PIDM, COUNT(*) AS TERMS
+        FROM RPRATRM
+        WHERE RPRATRM_PIDM = RORSTAT_PIDM
+        AND RPRATRM_FUND_CODE = 'UNIV-T'
+        AND RPRATRM_PAID_AMT > 0
+        GROUP BY RPRATRM_PIDM
+    ) WHERE TERMS >= 10
+)
+;
