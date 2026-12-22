@@ -8,7 +8,7 @@ select * from (
         )
     ), gg as (
         select a.sgrsatt_pidm as pidm, a.sgrsatt_term_code_eff as term_code, a.sgrsatt_atts_code as atts_code
-        from sgrsatt a
+        from sgrsatt ax
         join robinst on robinst_aidy_code = '2627'
         where a.sgrsatt_term_code_eff = (
             select max(z.sgrsatt_term_code_eff) from sgrsatt z
