@@ -26,3 +26,8 @@ where rcvedea_aidy_code = '2627'
 and rcvedea_infc_code = 'EDE'
 and rcvedea_curr_rec_ind = 'Y'
 ;
+
+select * from rorstat where rorstat_aidy_code = '2728'
+and rorstat_pckg_comp_date is not null
+and rorstat_pgrp_code is not null
+;
